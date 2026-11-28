@@ -15,15 +15,17 @@ jobs:
           done
           if [ -d ready-upload ]; then echo "copy from ready-upload/"; cp -rf ready-upload/* . || true; fi
           if [ -d apk-bedehkar ]; then echo "copy from apk-bedehkar/"; cp -rf apk-bedehkar/* . || true; fi
-          if [ ! -f settings.gradle ]; then
-            FOUND=$(find . -maxdepth 3 -name settings.gradle | head -n 1)
-            if [ -n "$FOUND" ]; then
-              DIR=$(dirname "$FOUND")
-              echo "Found gradle in $DIR, moving up"
-              cp -rf "$DIR"/* . || true
-            fi
-          fi
           ls -R || true
+      - name: Fix root build.gradle
+        run: |
+          cat > build.gradle <<'EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          EOF
+          echo "--- fixed build.gradle ---"
+          cat build.gradle
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
