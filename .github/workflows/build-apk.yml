@@ -10,8 +10,19 @@ jobs:
       - name: Unpack uploaded zip if present
         run: |
           ls -R || true
-          if [ -f ready-upload.zip ]; then echo "unzipping ready-upload.zip"; unzip -o ready-upload.zip; fi
-          if [ -f apk-bedehkar-github.zip ]; then echo "unzipping apk zip"; unzip -o apk-bedehkar-github.zip; cp -rf apk-bedehkar/* . || true; fi
+          for z in *.zip *.ZIP; do
+            if [ -f "$z" ]; then echo "unzipping $z"; unzip -o "$z" -x ".github/*"; fi
+          done
+          if [ -d ready-upload ]; then echo "copy from ready-upload/"; cp -rf ready-upload/* . || true; fi
+          if [ -d apk-bedehkar ]; then echo "copy from apk-bedehkar/"; cp -rf apk-bedehkar/* . || true; fi
+          if [ ! -f settings.gradle ]; then
+            FOUND=$(find . -maxdepth 3 -name settings.gradle | head -n 1)
+            if [ -n "$FOUND" ]; then
+              DIR=$(dirname "$FOUND")
+              echo "Found gradle in $DIR, moving up"
+              cp -rf "$DIR"/* . || true
+            fi
+          fi
           ls -R || true
       - name: Setup Java 17
         uses: actions/setup-java@v4
